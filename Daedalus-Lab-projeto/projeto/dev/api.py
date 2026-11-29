@@ -22,7 +22,7 @@ from Rotinas.composicoes_vae import NM_ROTINA as NM_ROTINA_VAE
 from Rotinas.dados_prompt import dados_projeto, requisitos_projeto, restricoes_projeto
 from Rotinas.exportar_retorno import nome_arquivo_retorno
 from Rotinas.fases_composicoes import NM_ROTINA as NM_ROTINA_FASES
-from Rotinas.relatorio_pdf import em_html, gerar_pdf
+from Rotinas.relatorio_pdf import em_html, gerar_pdf, texto_html
 
 PASTA_INTERFACE = Path(__file__).resolve().parent / "interface"
 ETAPAS = [("Atena", "Pesquisa de elementos (Atena)"), (NM_ROTINA_VAE, "Composições (Rotina VAE)"),
@@ -194,7 +194,8 @@ def baixar_pdf(id_projeto: int):
 @app.get("/api/projetos/{id_projeto}/chat")
 def listar_chat(id_projeto: int):
     _obrigar_projeto(id_projeto)
-    return [{**m, "html": em_html(m["ds_mensagem"])} for m in agenteAssistente.historico(id_projeto)]
+    return [{**m, "html": em_html(m["ds_mensagem"]) if m["ds_papel"] == agenteAssistente.ASSISTENTE
+             else texto_html(m["ds_mensagem"])} for m in agenteAssistente.historico(id_projeto)]
 
 
 @app.post("/api/projetos/{id_projeto}/chat")

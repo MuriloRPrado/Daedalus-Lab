@@ -1,5 +1,7 @@
 """Converte o relatório final (Markdown) em HTML para a tela e em PDF para download (xhtml2pdf)."""
 ######################### BIBLIOTECAS ###################################
+import html
+import re
 from io import BytesIO
 from pathlib import Path
 
@@ -27,8 +29,18 @@ a { color: #1d4e89; }
 """
 
 
+_LINK_INSEGURO = re.compile(r'(href|src)="\s*(?!https?:|mailto:|#)[^"]*"', re.IGNORECASE)
+
+
 def em_html(texto_md: str) -> str:
-    return markdown.markdown(texto_md, extensions=["tables", "sane_lists"])
+    """HTML do Markdown sem HTML embutido: "<" vira texto e só links http(s), mailto e âncoras são mantidos."""
+    gerado = markdown.markdown(texto_md.replace("&", "&amp;").replace("<", "&lt;"), extensions=["tables", "sane_lists"])
+    return _LINK_INSEGURO.sub(r'\1="#"', gerado)
+
+
+def texto_html(texto: str) -> str:
+    """Texto puro (ex.: mensagem do usuário) escapado para HTML."""
+    return html.escape(texto).replace("\n", "<br>")
 
 
 def _fonte_css() -> tuple[str, str]:
