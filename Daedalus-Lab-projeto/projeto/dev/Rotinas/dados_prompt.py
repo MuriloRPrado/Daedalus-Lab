@@ -5,7 +5,7 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from database import ElementoProjeto, PesquisaElementos, Projeto, ProjetoRequisitos, engine
+from database import ElementoProjeto, ElementosFontes, Fontes, PesquisaElementos, Projeto, ProjetoRequisitos, engine
 #########################################################################
 
 COLUNAS_PROJETO = (
@@ -72,3 +72,24 @@ def elementos_pesquisados(id_projeto: int) -> list[dict]:
             .where(PesquisaElementos.id_projeto == id_projeto).order_by(PesquisaElementos.id_elemento)
         ).mappings().all()
     return [dict(r) for r in registros]
+
+
+def elementos_com_fontes(id_projeto: int) -> list[dict]:
+    """Elementos levantados pela Atena (pesquisa_elementos), com a justificativa e as fontes vinculadas (elementos_fontes)."""
+    with Session(engine) as session:
+        elementos = session.execute(
+            select(PesquisaElementos.id_elemento, PesquisaElementos.nm_sigla_elemento, PesquisaElementos.ds_observacao)
+            .where(PesquisaElementos.id_projeto == id_projeto).order_by(PesquisaElementos.id_elemento)
+        ).mappings().all()
+        saida = []
+        for e in elementos:
+            fontes = session.execute(
+                select(Fontes.id_fonte, Fontes.tp_fonte, Fontes.nm_titulo, Fontes.nm_autores,
+                       Fontes.nm_instituicao_publicadora, Fontes.nr_ano_publicacao, Fontes.cd_doi, Fontes.nm_url,
+                       Fontes.cd_identificador_externo, Fontes.ds_observacoes)
+                .join(ElementosFontes, ElementosFontes.id_fonte == Fontes.id_fonte)
+                .where(ElementosFontes.id_elemento == e["id_elemento"]).order_by(Fontes.id_fonte)
+            ).mappings().all()
+            saida.append({"nm_sigla_elemento": e["nm_sigla_elemento"], "ds_observacao": e["ds_observacao"],
+                          "fontes": [dict(f) for f in fontes]})
+    return saida

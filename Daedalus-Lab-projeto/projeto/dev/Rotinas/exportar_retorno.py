@@ -8,6 +8,11 @@ from sqlalchemy.orm import Session
 # Caminho da pasta onde o arquivo será armazenado
 pasta = PASTA_RETORNOS
 
+def nome_arquivo_retorno(id_projeto: int) -> str:
+    """Nome do arquivo do relatório final da Calíope: pesquisaComposicaoMateriais_IDProjeto<id>.md"""
+    return f"pesquisaComposicaoMateriais_IDProjeto{id_projeto}.md"
+
+
 '''Função para consultar se há retorno dentro da tabela de retornos dos cientistas'''
 def gerar_arquivo_retorno_cientistas(id_pesquisa: int, id_projeto: int, nm_agente: str):
     with Session(engine) as session:
@@ -22,7 +27,7 @@ def gerar_arquivo_retorno_cientistas(id_pesquisa: int, id_projeto: int, nm_agent
 
     if resultado is not None:
         pasta.mkdir(parents=True, exist_ok=True)
-        arquivo = pasta / f"pesquisa_{resultado.nm_agente}_IDProjeto{resultado.id_projeto}_IDPesquisa{resultado.id_ret_cientistas}.md"          # Cria o arquivo com o seguinte formato: pesquisa_NmAgente_idProjetoNr_id.md
+        arquivo = pasta / nome_arquivo_retorno(resultado.id_projeto)                                    # Cria o arquivo com o seguinte formato: pesquisaComposicaoMateriais_IDProjetoNr.md
 
         with arquivo.open("w", encoding="utf-8") as f:
             f.write(resultado.ds_retorno)                                                               # Após criar o arquivo, armazena o retorno da consulta dentro dele

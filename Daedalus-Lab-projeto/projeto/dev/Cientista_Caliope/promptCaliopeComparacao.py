@@ -28,6 +28,7 @@ def gerar_prompt_caliope_relatorio(id_projeto: int, consolidado: list[dict], fas
     """Dados das tabelas do projeto usados pela Calíope - Relatório para escrever a Introdução e a Conclusão."""
     composicoes = [
         {"nm_composicao": c["nm_material"], "composicao_pct_massa": c["composicao"],
+         "elemento_balanco": c["balanco"],
          "fases_previstas_calculadas": [
              {k: f[k] for k in ("nm_fase", "cd_material_mp", "nm_grupo_espacial", "pe_fracao_atomica",
                                 "pe_fracao_massa")} for f in fases.get(c["id_material"], [])],

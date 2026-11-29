@@ -4,13 +4,15 @@ e monta o relatório final.
 1. Compara com a base de ligas reais do VAE (sem custo). A agente só pesquisa na web as composições
    sem liga a até 10 pp nessa base.
 2. Calíope - Relatório escreve a Introdução e a Conclusão a partir das tabelas do projeto.
-O relatório vai para retorno_cientistas e para Arquivos/Retornos.
+O relatório vai para retorno_cientistas e para Arquivos/Retornos (pesquisaComposicaoMateriais_IDProjeto<id>.md).
 """
 from agents import Agent
 
 from Cientista_Caliope.promptCaliopeComparacao import gerar_prompt_caliope_relatorio
 from Rotinas import comparacao_composicoes as cc
+from Rotinas.composicoes_vae import organizar_elementos
 from Rotinas.configuracao import carregar_instrucao
+from Rotinas.dados_prompt import elementos_com_fontes
 from Rotinas.execucao_agentes import executar_saida
 from Rotinas.fases_composicoes import fases_projeto
 from Rotinas.ferramentas_agentes import FERRAMENTAS_CALIOPE_COMPARACAO
@@ -45,5 +47,6 @@ def executar_caliope_comparacao(id_projeto: int, prompt: str) -> int:
     fases = fases_projeto(id_projeto)
     textos = executar_saida(caliope_relatorio, id_projeto,
                             gerar_prompt_caliope_relatorio(id_projeto, consolidado, fases), MAX_TURNOS_RELATORIO)
-    return salvar_retorno(id_projeto, caliope_comparacao.name,
-                          cc.montar_relatorio(id_projeto, consolidado, fases, textos), gerar_arquivo=True)
+    relatorio = cc.montar_relatorio(id_projeto, consolidado, fases, textos, elementos_com_fontes(id_projeto),
+                                    organizar_elementos(id_projeto)["ignorados"])
+    return salvar_retorno(id_projeto, caliope_comparacao.name, relatorio, gerar_arquivo=True)
