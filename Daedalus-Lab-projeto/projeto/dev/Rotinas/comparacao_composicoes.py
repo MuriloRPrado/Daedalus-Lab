@@ -189,13 +189,52 @@ def _secao_fases(fases: list[dict]) -> list[str]:
     return linhas
 
 
+TITULO_RELATORIO = "Pesquisa de Composições Química para Materiais Metálicos"
+
+
+def _texto_fonte(f: dict) -> str:
+    detalhes = [f["nm_titulo"]]
+    detalhes += [v for v in (f["nm_autores"], f["nm_instituicao_publicadora"]) if v]
+    if f["nr_ano_publicacao"]:
+        detalhes.append(str(f["nr_ano_publicacao"]))
+    if f["cd_doi"]:
+        detalhes.append(f"https://doi.org/{f['cd_doi']}")
+    elif f["nm_url"]:
+        detalhes.append(f["nm_url"])
+    elif f["cd_identificador_externo"]:
+        detalhes.append(f["cd_identificador_externo"])
+    texto = " — ".join(detalhes)
+    if f["tp_fonte"]:
+        texto += f" ({f['tp_fonte']})"
+    if f["ds_observacoes"]:
+        texto += f". Observação: {f['ds_observacoes']}"
+    return texto
+
+
+def _secao_elementos(elementos: list[dict], ignorados: list[str]) -> list[str]:
+    linhas = ["## Elementos Químicos", ""]
+    if not elementos:
+        return linhas + ["Nenhum elemento químico foi registrado na pesquisa deste projeto."]
+    linhas += ["Elementos químicos encontrados na pesquisa da Atena (tabela pesquisa_elementos) e usados como "
+               "entrada do modelo VAE: " + ", ".join(e["nm_sigla_elemento"] for e in elementos) + "."]
+    if ignorados:
+        linhas += ["", f"Fora da base de treino do VAE (não entraram nas composições): {', '.join(ignorados)}."]
+    for e in elementos:
+        linhas += ["", f"### {e['nm_sigla_elemento']}", "", (e["ds_observacao"] or "Sem observação registrada.").strip()]
+        if e["fontes"]:
+            linhas += ["", "Fontes:", *[f"- {_texto_fonte(f)}" for f in e["fontes"]]]
+    return linhas
+
+
 def montar_relatorio(id_projeto: int, consolidado: list[dict], fases: dict[int, list[dict]],
-                     textos: TextosRelatorio) -> str:
-    """Relatório final: Título, Introdução, Resultados, Comparação (só se houver material igual) e Conclusão."""
+                     textos: TextosRelatorio, elementos: list[dict], ignorados: list[str] = ()) -> str:
+    """Relatório final: Título, Introdução, Elementos Químicos, Resultados, Comparação (só se houver material igual)
+    e Conclusão."""
     modelo = gerador.descricao_modelo()
-    partes = ["# Geração de Composições Químicas para Materiais Metálicos", "",
+    partes = [f"# {TITULO_RELATORIO}", "",
               f"_Projeto {id_projeto} · gerado em {datetime.now():%d/%m/%Y %H:%M}_", "",
               "## Introdução", "", textos.introducao.strip(), "",
+              *_secao_elementos(elementos, list(ignorados)), "",
               "## Resultados", "",
               "> As composições abaixo foram geradas por um modelo estatístico (VAE) e as fases foram **calculadas** "
               "(DFT, Materials Project, 0 K). São candidatas teóricas: composição e fases **precisam de validação "
