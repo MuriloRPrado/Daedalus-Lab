@@ -33,7 +33,7 @@ async function telaLista() {
     <div class="cartao">${projetos.length ? `
       <table class="lista"><thead><tr><th>ID</th><th>Projeto</th><th>Solicitante</th><th>Status</th><th>Criação</th><th>Conclusão</th></tr></thead>
       <tbody>${projetos.map((p) => `
-        <tr class="clicavel" data-id="${p.id_projeto}"><td>${p.id_projeto}</td><td>${esc(p.nm_projeto || "—")}</td>
+        <tr class="clicavel" data-id="${p.id_projeto}"><td>${p.id_projeto}</td><td><a href="#/pesquisa/${p.id_projeto}">${esc(p.nm_projeto || "—")}</a></td>
         <td>${esc(p.nm_usuario_solicitante || "—")}</td><td>${selo(p)}</td><td>${data(p.dt_criacao)}</td><td>${data(p.dt_conclusao)}</td></tr>`).join("")}
       </tbody></table>` : `<p class="vazio">Nenhuma pesquisa cadastrada. Clique em "Nova pesquisa".</p>`}
     </div>`;
@@ -121,7 +121,7 @@ async function telaPesquisa(id) {
       <div class="cartao relatorio">${d.relatorio_html}</div>
       <div class="cartao chat"><h2>Chat da pesquisa</h2>
         <div class="mensagens" id="mensagens"></div>
-        <form class="envio" id="envio"><textarea id="texto" placeholder="Pergunte sobre esta pesquisa..." required></textarea><button type="submit">Enviar</button></form>
+        <form class="envio" id="envio"><textarea id="texto" placeholder="Pergunte sobre esta pesquisa..." maxlength="4000" required></textarea><button type="submit">Enviar</button></form>
       </div>
     </div>` : `<div class="cartao"><p class="vazio">${d.em_execucao || p.cd_status === 21 ? "Pesquisa em andamento. A tela atualiza sozinha; o relatório aparece aqui ao final." : "O relatório e o chat aparecem aqui quando a pesquisa terminar."}</p></div>`}`;
 
@@ -153,7 +153,7 @@ async function iniciarChat(id) {
     add("assistente pensando", "<i>Pensando...</i>");
     try { const r = await api(`/api/projetos/${id}/chat`, { method: "POST", body: JSON.stringify({ mensagem }) });
       caixa.querySelector(".pensando").remove(); add("assistente", r.html); }
-    catch (erro) { caixa.querySelector(".pensando").remove(); aviso(erro.message); }
+    catch (erro) { caixa.querySelector(".pensando").remove(); caixa.lastElementChild?.remove(); texto.value = mensagem; aviso(erro.message); }
     finally { form.querySelector("button").disabled = false; texto.focus(); }
   };
 }
