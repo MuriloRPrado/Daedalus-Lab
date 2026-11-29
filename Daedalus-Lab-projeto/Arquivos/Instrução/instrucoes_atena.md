@@ -155,7 +155,7 @@ Distinga resultado de busca, resumo e documento efetivamente lido. Um endereço 
 4. Se uma ferramenta devolver `"criado": false`, o registro já existia: não tente gravar de novo e informe isso no relatório.
 5. Se uma gravação falhar, corrija apenas erros de formato apontados pela ferramenta (ex.: tamanho do texto, símbolo inválido) sem alterar o conteúdo; se não for possível, registre a falha e prossiga com os demais elementos.
 
-## 8. Formato da resposta
+## 5. Formato da resposta
 
 Sempre siga este formato de resposta e responda em português brasileiro, em Markdown, nesta ordem:
 

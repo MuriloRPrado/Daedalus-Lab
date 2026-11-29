@@ -46,6 +46,11 @@ def organizar_elementos(id_projeto: int) -> dict:
     }
 
 
+def elemento_balanco(composicao: dict[str, float]) -> str | None:
+    """Elemento de balanço da composição: o de maior teor (elemento-base)."""
+    return max(composicao, key=composicao.get) if composicao else None
+
+
 def composicoes_projeto(id_projeto: int) -> list[dict]:
     """Composições DAE gravadas no projeto, com os percentuais de composicao_material."""
     with Session(engine) as session:
@@ -61,10 +66,13 @@ def composicoes_projeto(id_projeto: int) -> list[dict]:
                 select(ComposicaoMaterial).where(ComposicaoMaterial.id_material == m.id_material)
                 .order_by(ComposicaoMaterial.pe_max.desc(), ComposicaoMaterial.id_composicao)
             ).scalars().all()
+            composicao = {c.nm_sigla: float(c.pe_max) for c in linhas if c.pe_max is not None}
+            balanco = next((c.nm_sigla for c in linhas if c.fl_elem_balanco), None) or elemento_balanco(composicao)
             saida.append({
                 "id_material": m.id_material,
                 "nm_material": m.nm_material,
-                "composicao": {c.nm_sigla: float(c.pe_max) for c in linhas if c.pe_max is not None},
+                "composicao": composicao,
+                "balanco": balanco,
             })
     return saida
 
@@ -93,13 +101,14 @@ def _gravar(id_projeto: int, composicoes: list[dict[str, float]], elementos: lis
                 material = Materiais(id_projeto=id_projeto, nm_material=f"{PREFIXO}{numero}", ds_observacao=observacao)
                 session.add(material)
                 session.flush()
+                balanco = elemento_balanco(comp)
                 for sigla, valor in comp.items():
                     session.add(ComposicaoMaterial(
                         id_material=material.id_material, nm_base_comp=BASE_COMP, pe_min=None, pe_max=valor,
-                        fl_elem_balanco=False, ds_observacao="Valor único gerado pelo modelo VAE", nm_sigla=sigla,
+                        fl_elem_balanco=sigla == balanco, ds_observacao="Valor único gerado pelo modelo VAE", nm_sigla=sigla,
                     ))
                 gravadas.append({"id_material": material.id_material, "nm_material": material.nm_material,
-                                 "composicao": comp})
+                                 "composicao": comp, "balanco": balanco})
                 numero += 1
     return gravadas
 
@@ -118,7 +127,7 @@ def _relatorio(org: dict, composicoes: list[dict], modelo: dict, reaproveitadas:
         linhas.append("- As composições já estavam gravadas para o projeto e foram reaproveitadas.")
     for c in composicoes:
         linhas += ["", f"## {c['nm_material']} (id_material {c['id_material']})", "", "| Elemento | % em massa |", "|---|---|"]
-        linhas += [f"| {e} | {v:.2f} |" for e, v in c["composicao"].items()]
+        linhas += [f"| {e}{' (balanço)' if e == c['balanco'] else ''} | {v:.2f} |" for e, v in c["composicao"].items()]
         linhas.append(f"| **Soma** | **{sum(c['composicao'].values()):.2f}** |")
     return "\n".join(linhas)
 

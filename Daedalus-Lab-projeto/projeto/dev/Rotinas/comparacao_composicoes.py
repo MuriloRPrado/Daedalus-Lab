@@ -167,8 +167,9 @@ def _pp(valor: float) -> str:
     return f"{valor:g}".replace(".", ",")
 
 
-def _tabela_composicao(comp: dict[str, float]) -> list[str]:
-    return ["| Elemento | % em massa |", "|---|---|", *[f"| {e} | {v:.2f} |" for e, v in comp.items()]]
+def _tabela_composicao(comp: dict[str, float], balanco: str | None) -> list[str]:
+    return ["| Elemento | % em massa |", "|---|---|",
+            *[f"| {e}{' (balanço)' if e == balanco else ''} | {v:.2f} |" for e, v in comp.items()]]
 
 
 def _secao_fases(fases: list[dict]) -> list[str]:
@@ -189,7 +190,7 @@ def _secao_fases(fases: list[dict]) -> list[str]:
     return linhas
 
 
-TITULO_RELATORIO = "Pesquisa de Composições Química para Materiais Metálicos"
+TITULO_RELATORIO = "Pesquisa de Composições Químicas para Materiais Metálicos"
 
 
 def _texto_fonte(f: dict) -> str:
@@ -241,7 +242,8 @@ def montar_relatorio(id_projeto: int, consolidado: list[dict], fases: dict[int, 
               "empírica** (fabricação, caracterização microestrutural e ensaios)."]
     for c in consolidado:
         partes += ["", f"### {c['nm_material']}", "", "**Composição química gerada:**", "",
-                   *_tabela_composicao(c["composicao"]), "", *_secao_fases(fases.get(c["id_material"], []))]
+                   *_tabela_composicao(c["composicao"], c["balanco"]), "",
+                   f"Elemento de balanço: {c['balanco']}.", "", *_secao_fases(fases.get(c["id_material"], []))]
     partes += ["", "Fontes:",
                f"- Composições: modelo VAE do Daedalus Lab ({modelo['arquivo']}, época {modelo['epoca']}), treinado "
                "com composições publicadas de ligas reais (conjuntos e DOIs em VAE/FONTES.md).",

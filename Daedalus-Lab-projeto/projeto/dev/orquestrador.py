@@ -43,13 +43,12 @@ colunas = (
 
 
 def atualizar_status(id_projeto: int, novo_status: int):
-    """Atualiza o status do projeto e a data de atualização."""
+    """Atualiza o status do projeto e a data de atualização (e a de conclusão, quando a pesquisa termina)."""
+    valores = {"cd_status": novo_status, "dt_atualizacao": func.now()}
+    if novo_status == STATUS_CALIOPE_OK:
+        valores["dt_conclusao"] = func.now()
     with Session(engine) as session:
-        atualizacao = (
-            update(Projeto)
-            .where(Projeto.id_projeto == id_projeto)
-            .values(cd_status=novo_status, dt_atualizacao=func.now())
-        )
+        atualizacao = update(Projeto).where(Projeto.id_projeto == id_projeto).values(**valores)
         session.execute(atualizacao)
         session.commit()
 
