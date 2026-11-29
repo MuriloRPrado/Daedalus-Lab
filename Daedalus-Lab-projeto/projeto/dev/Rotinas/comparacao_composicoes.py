@@ -215,8 +215,8 @@ def _secao_elementos(elementos: list[dict], ignorados: list[str]) -> list[str]:
     linhas = ["## Elementos Químicos", ""]
     if not elementos:
         return linhas + ["Nenhum elemento químico foi registrado na pesquisa deste projeto."]
-    linhas += ["Elementos químicos encontrados na pesquisa da Atena (tabela pesquisa_elementos) e usados como "
-               "entrada do modelo VAE: " + ", ".join(e["nm_sigla_elemento"] for e in elementos) + "."]
+    linhas += ["Elementos químicos encontrados na pesquisa da Atena (tabela pesquisa_elementos): "
+               + ", ".join(e["nm_sigla_elemento"] for e in elementos) + "."]
     if ignorados:
         linhas += ["", f"Fora da base de treino do VAE (não entraram nas composições): {', '.join(ignorados)}."]
     for e in elementos:
