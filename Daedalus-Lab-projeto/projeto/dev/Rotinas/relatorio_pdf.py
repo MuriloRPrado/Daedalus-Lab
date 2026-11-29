@@ -29,12 +29,13 @@ a { color: #1d4e89; }
 """
 
 
+_TAG_HTML = re.compile(r"<(?!(?:https?://|mailto:)[^\s<>]+>)")
 _LINK_INSEGURO = re.compile(r'(href|src)="\s*(?!https?:|mailto:|#)[^"]*"', re.IGNORECASE)
 
 
 def em_html(texto_md: str) -> str:
-    """HTML do Markdown sem HTML embutido: "<" vira texto e só links http(s), mailto e âncoras são mantidos."""
-    gerado = markdown.markdown(texto_md.replace("&", "&amp;").replace("<", "&lt;"), extensions=["tables", "sane_lists"])
+    """HTML do Markdown sem HTML embutido: "<" vira texto (exceto links <https://...>) e só links http(s), mailto e âncoras são mantidos."""
+    gerado = markdown.markdown(_TAG_HTML.sub("&lt;", texto_md.replace("&", "&amp;")), extensions=["tables", "sane_lists"])
     return _LINK_INSEGURO.sub(r'\1="#"', gerado)
 
 
