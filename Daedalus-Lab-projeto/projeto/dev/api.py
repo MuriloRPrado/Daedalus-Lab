@@ -5,6 +5,7 @@ Rodar:  python app_desktop.py   (abre a janela)   ou   uvicorn api:app --port 80
 import Rotinas.configuracao  # noqa: F401  (carrega .env antes dos demais módulos)
 import logging
 import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -17,7 +18,7 @@ from sqlalchemy.orm import Session
 import orquestrador
 from Assistente_Pesquisa import agenteAssistente
 from Cientista_Caliope.agenteCaliopeComparacao import caliope_comparacao
-from database import (ElementoProjeto, Projeto, ProjetoRequisitos, Propriedade, RetornoCientista, Status, engine)
+from database import (ChatPesquisa, ElementoProjeto, Projeto, ProjetoRequisitos, Propriedade, RetornoCientista, Status, engine)
 from Rotinas.composicoes_vae import NM_ROTINA as NM_ROTINA_VAE
 from Rotinas.dados_prompt import dados_projeto, requisitos_projeto, restricoes_projeto
 from Rotinas.exportar_retorno import nome_arquivo_retorno
@@ -29,7 +30,18 @@ ETAPAS = [("Atena", "Pesquisa de elementos (Atena)"), (NM_ROTINA_VAE, "Composiç
           (NM_ROTINA_FASES, "Fases previstas (Rotina Fases)"), (caliope_comparacao.name, "Comparação e relatório (Calíope)")]
 STATUS_EXECUTAVEIS = (orquestrador.STATUS_AGUARDANDO, orquestrador.STATUS_ERRO)
 
-app = FastAPI(title="Daedalus Lab")
+
+
+@asynccontextmanager
+async def ciclo_de_vida(_app: FastAPI):
+    """Cria a tabela chat_pesquisa em bancos criados antes da tela (mesma definição de Rotinas/tabela_chat_pesquisa.sql)."""
+    ChatPesquisa.__table__.create(engine, checkfirst=True)
+    yield
+
+
+app = FastAPI(title="Daedalus Lab", lifespan=ciclo_de_vida)
+
+
 _em_execucao: set[int] = set()
 _trava = threading.Lock()
 
