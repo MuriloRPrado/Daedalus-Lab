@@ -5,6 +5,7 @@ Rodar:  python app_desktop.py   (abre a janela)   ou   uvicorn api:app --port 80
 import Rotinas.configuracao  # noqa: F401  (carrega .env antes dos demais módulos)
 import logging
 import threading
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 import orquestrador
@@ -28,6 +30,7 @@ from Rotinas.relatorio_pdf import em_html, gerar_pdf, texto_html
 PASTA_INTERFACE = Path(__file__).resolve().parent / "interface"
 ETAPAS = [("Atena", "Pesquisa de elementos (Atena)"), (NM_ROTINA_VAE, "Composições (Rotina VAE)"),
           (NM_ROTINA_FASES, "Fases previstas (Rotina Fases)"), (caliope_comparacao.name, "Comparação e relatório (Calíope)")]
+ESPERA_BANCO_S = 60  # segundos aguardando o Postgres do Docker subir
 STATUS_EXECUTAVEIS = (orquestrador.STATUS_AGUARDANDO, orquestrador.STATUS_ERRO)
 
 
@@ -35,7 +38,15 @@ STATUS_EXECUTAVEIS = (orquestrador.STATUS_AGUARDANDO, orquestrador.STATUS_ERRO)
 @asynccontextmanager
 async def ciclo_de_vida(_app: FastAPI):
     """Cria a tabela chat_pesquisa em bancos criados antes da tela (mesma definição de Rotinas/tabela_chat_pesquisa.sql)."""
-    ChatPesquisa.__table__.create(engine, checkfirst=True)
+    for tentativa in range(ESPERA_BANCO_S):
+        try:
+            ChatPesquisa.__table__.create(engine, checkfirst=True)
+            break
+        except OperationalError:
+            if tentativa == ESPERA_BANCO_S - 1:
+                raise
+            logging.info("Aguardando o banco de dados aceitar conexões...")
+            time.sleep(1)
     yield
 
 
