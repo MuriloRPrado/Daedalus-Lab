@@ -1,0 +1,53 @@
+:root { --azul: #12355b; --azul2: #1d4e89; --claro: #e8eef5; --borda: #c5d3e0; --texto: #1f2933; --cinza: #5f6b7a;
+        --verde: #2e7d4f; --vermelho: #b3261e; --amarelo: #b7791f; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--texto); background: #f5f7fa; }
+.topo { background: var(--azul); color: #fff; padding: 14px 28px; display: flex; align-items: baseline; gap: 18px; }
+.marca { color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
+.subtitulo { opacity: .8; font-size: 14px; }
+main { max-width: 1180px; margin: 24px auto; padding: 0 24px; }
+h1 { font-size: 22px; color: var(--azul); margin: 0 0 16px; }
+h2 { font-size: 17px; color: var(--azul); margin: 0 0 12px; }
+.cartao { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 18px 20px; margin-bottom: 18px; }
+.linha { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+button, .botao { background: var(--azul2); color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; font-size: 14px;
+                 cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .botao:hover { background: var(--azul); }
+button.secundario { background: #fff; color: var(--azul2); border: 1px solid var(--azul2); }
+button.pequeno { padding: 4px 10px; font-size: 13px; }
+button:disabled { background: #9aa8b8; cursor: not-allowed; }
+table.lista { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.lista th { text-align: left; background: var(--claro); padding: 8px; }
+table.lista td { padding: 8px; border-top: 1px solid #e1e8f0; }
+table.lista tr.clicavel:hover { background: #f0f5fb; cursor: pointer; }
+.selo { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: var(--claro); color: var(--azul); white-space: nowrap; }
+.selo.s12 { background: #e3f4ea; color: var(--verde); } .selo.s11 { background: #fbe9e7; color: var(--vermelho); }
+.selo.s21, .selo.s25, .selo.s26 { background: #fff4e0; color: var(--amarelo); }
+form label { display: block; font-size: 13px; color: var(--cinza); margin: 10px 0 4px; }
+input, select, textarea { width: 100%; padding: 8px; border: 1px solid var(--borda); border-radius: 6px; font: inherit; font-size: 14px; }
+textarea { min-height: 64px; resize: vertical; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.item-dinamico { display: grid; grid-template-columns: 2fr 3fr auto; gap: 8px; align-items: start; margin-bottom: 8px; }
+.item-dinamico.restricao { grid-template-columns: 1fr 4fr auto; }
+.dados { display: grid; grid-template-columns: 180px 1fr; gap: 6px 12px; font-size: 14px; }
+.dados dt { color: var(--cinza); } .dados dd { margin: 0; }
+.etapas { display: flex; gap: 8px; margin: 8px 0 4px; }
+.etapa { flex: 1; padding: 10px; border-radius: 6px; background: var(--claro); font-size: 13px; text-align: center; color: var(--cinza); }
+.etapa.ok { background: #e3f4ea; color: var(--verde); font-weight: 600; }
+.etapa.atual { background: #fff4e0; color: var(--amarelo); font-weight: 600; }
+.colunas { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; align-items: start; }
+.relatorio { font-size: 14px; line-height: 1.5; overflow-x: auto; }
+.relatorio table { border-collapse: collapse; margin: 8px 0 14px; font-size: 13px; }
+.relatorio th, .relatorio td { border: 1px solid #e1e8f0; padding: 4px 8px; }
+.relatorio th { background: var(--claro); }
+.relatorio blockquote { background: #fff7e6; border-left: 3px solid #f0ad4e; margin: 8px 0; padding: 6px 12px; }
+.chat { position: sticky; top: 16px; display: flex; flex-direction: column; height: calc(100vh - 140px); }
+.mensagens { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px; }
+.msg { padding: 8px 12px; border-radius: 8px; font-size: 14px; max-width: 92%; }
+.msg p { margin: 4px 0; }
+.msg.usuario { align-self: flex-end; background: var(--azul2); color: #fff; }
+.msg.assistente { align-self: flex-start; background: var(--claro); }
+.envio { display: flex; gap: 8px; margin-top: 10px; } .envio textarea { min-height: 44px; }
+.vazio { color: var(--cinza); font-size: 14px; }
+.aviso { position: fixed; bottom: 20px; right: 20px; background: var(--vermelho); color: #fff; padding: 10px 16px; border-radius: 6px; max-width: 420px; }
+.aviso.ok { background: var(--verde); } .oculto { display: none; }
