@@ -223,7 +223,7 @@ def _secao_elementos(elementos: list[dict], ignorados: list[str]) -> list[str]:
     for e in elementos:
         linhas += ["", f"### {e['nm_sigla_elemento']}", "", (e["ds_observacao"] or "Sem observação registrada.").strip()]
         if e["fontes"]:
-            linhas += ["", "Fontes:", *[f"- {_texto_fonte(f)}" for f in e["fontes"]]]
+            linhas += ["", "Fontes:", "", *[f"- {_texto_fonte(f)}" for f in e["fontes"]]]
     return linhas
 
 
@@ -244,7 +244,7 @@ def montar_relatorio(id_projeto: int, consolidado: list[dict], fases: dict[int, 
         partes += ["", f"### {c['nm_material']}", "", "**Composição química gerada:**", "",
                    *_tabela_composicao(c["composicao"], c["balanco"]), "",
                    f"Elemento de balanço: {c['balanco']}.", "", *_secao_fases(fases.get(c["id_material"], []))]
-    partes += ["", "Fontes:",
+    partes += ["", "Fontes:", "",
                f"- Composições: modelo VAE do Daedalus Lab ({modelo['arquivo']}, época {modelo['epoca']}), treinado "
                "com composições publicadas de ligas reais (conjuntos e DOIs em VAE/FONTES.md).",
                "- Fases: Materials Project (https://next-gen.materialsproject.org), dados sob licença CC BY 4.0; "

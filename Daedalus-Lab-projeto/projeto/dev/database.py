@@ -220,3 +220,13 @@ class FasesComposicao(Base):
     id_fonte = Column(Integer, ForeignKey("fontes.id_fonte"))
     ds_observacao = Column(Text)
     dt_criacao = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+'''Tabela que armazena as mensagens do chat de cada pesquisa (usuário e assistente)'''
+class ChatPesquisa(Base):
+    __tablename__ = 'chat_pesquisa'
+
+    id_chat = Column(Integer, primary_key=True)
+    id_projeto = Column(Integer, ForeignKey("projeto.id_projeto"), nullable=False)
+    ds_papel = Column(VARCHAR(20), nullable=False)
+    ds_mensagem = Column(Text, nullable=False)
+    dt_criacao = Column(TIMESTAMP(timezone=True), server_default=func.now())

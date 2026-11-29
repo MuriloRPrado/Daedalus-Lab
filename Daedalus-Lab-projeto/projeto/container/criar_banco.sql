@@ -195,6 +195,18 @@ CREATE TABLE IF NOT EXISTS fases_composicao (
 );
 CREATE INDEX IF NOT EXISTS ix_fases_composicao_material ON fases_composicao (id_material);
 
+-- ============================== CHAT DA PESQUISA ==============================
+
+-- Mensagens do chat de cada pesquisa (tela do Daedalus Lab).
+CREATE TABLE IF NOT EXISTS chat_pesquisa (
+    id_chat      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_projeto   INTEGER NOT NULL REFERENCES projeto (id_projeto),
+    ds_papel     VARCHAR(20) NOT NULL CHECK (ds_papel IN ('usuario', 'assistente')),
+    ds_mensagem  TEXT NOT NULL,
+    dt_criacao   TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ix_chat_pesquisa_projeto ON chat_pesquisa (id_projeto, id_chat);
+
 -- ============================== DADOS FIXOS ==============================
 
 -- Códigos usados pelo orquestrador (orquestrador.py): 10, 11, 12, 21, 25 e 26.
